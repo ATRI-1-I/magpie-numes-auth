@@ -1,0 +1,36 @@
+{
+  "name": "magpie-numes-auth",
+  "version": "0.1.0",
+  "description": "Numes (numes.ai) models in magpie and OpenCode: browser sign-in that mints a key, live model list, exact per-model pricing, free models marked free. Unofficial.",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "icon.png"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "magpie",
+    "magpie-plugin",
+    "numes",
+    "openai-compatible",
+    "provider"
+  ],
+  "license": "LicenseRef-MITNC-1.0",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "magpie": {
+    "name": "Numes",
+    "summary": {
+      "en": "Numes' OpenAI-compatible marketplace in magpie and OpenCode: browser sign-in, live models and pricing.",
+      "zh": "把 Numes 的 OpenAI 兼容网关接进 magpie 和 OpenCode：浏览器点一下登录，模型和价格都是实时拉回来的。"
+    },
+    "maxConcurrency": 4,
+    "icon": "data:image/png;base64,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"
+  }
+}
