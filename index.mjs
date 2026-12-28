@@ -579,13 +579,19 @@ export const NumesPlugin = async ({ client } = {}, options = {}) => {
         const listed = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : []
         if (listed.length === 0) return provider.models
         const taken = new Set()
-        const out = {}
+        const entries = []
         for (const m of listed) {
           const rawId = String(m?.id ?? "").trim()
           if (rawId === "" || !isChatModel(m)) continue
-          const entry = modelEntry(rawId, m, taken)
-          out[entry.id] = entry
+          entries.push(modelEntry(rawId, m, taken))
         }
+        // 0.1.1: magpie exposes the first models of a list nobody has picked in
+        // yet, and an account with no credits answers 402 to every paid one — so
+        // a `:free` model sitting at #200 looks like a provider that is broken.
+        // Free first; the sort is stable, so each group keeps the vendor's order.
+        entries.sort((a, b) => Number(b.free === true) - Number(a.free === true))
+        const out = {}
+        for (const entry of entries) out[entry.id] = entry
         return Object.keys(out).length > 0 ? out : provider.models
       },
     },
