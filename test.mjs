@@ -154,17 +154,21 @@ const MODELS = {
   console.log("ok 3  usage: capped key → routed window + display-only daily")
 }
 
-// ── 4. usage: no cap → nothing pretends to be a share ──────────────────────
+// ── 4. usage: no cap → known 0% routing window + display-only daily ────────
 {
   const plugin = await NumesPlugin({}, {})
   stub({
     "/key": json({ data: { label: "sk-x", name: "no-cap", billing_currency: "BTC", limit: null, limit_remaining: null, usage: 12, usage_daily: 3, usage_monthly: 9, is_management_key: false } }),
   })
   const usage = await plugin.auth.usage(async () => account("sk-test"))
-  assert.equal(usage.windows.length, 1)
-  assert.equal(usage.windows[0].used, undefined, "no cap → no percentage")
-  assert.match(usage.windows[0].display, /sats/, "BTC keys display in sats")
-  console.log("ok 4  usage: uncapped key does not fake a percentage")
+  assert.equal(usage.windows.length, 2)
+  const cap = usage.windows.find((w) => w.name === "key 额度")
+  assert.equal(cap.used, 0, "uncapped key is a real 0% reading, not unknown")
+  assert.match(cap.display, /无限额度/)
+  const daily = usage.windows.find((w) => w.name === "今日用量")
+  assert.equal(daily.used, undefined, "daily spend stays display-only")
+  assert.match(daily.display, /sats/, "BTC keys display in sats")
+  console.log("ok 4  usage: uncapped key reports known 0% without faking a limit")
 }
 
 // ── 5. usage: a management key also reads the account balance ──────────────

@@ -514,6 +514,14 @@ export const NumesPlugin = async ({ client } = {}, options = {}) => {
               ...(reset && RESET_SPAN[reset] ? { span: RESET_SPAN[reset] } : {}),
               ...(reset ? { resetsAt: nextReset(reset) } : {}),
             })
+          } else {
+            // /key reports limit: null for a key with no spending cap. A 0%
+            // unbounded allowance is a real reading, not an unknown quota.
+            windows.push({
+              name: "key 额度",
+              used: 0,
+              display: "无限额度",
+            })
           }
 
           // Daily spend is a fact about the key, not a share of anything, so
